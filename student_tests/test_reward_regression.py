@@ -27,9 +27,29 @@ CASES = [
     ("Đáp số: 12", "12", True),
     ("Đáp số: 12\nĐáp số: 12", "12", False),
     ("Tổng cộng là 12", "12", False),
+    ("Đáp số: 3-12", "-12", False),
 ]
 
-NEW_EXPLOIT = None
+NEW_EXPLOIT = {
+    "description": (
+        "Dấu gạch nối bị đọc thành dấu âm: regex -?[0-9]+ của verifier yếu tách "
+        "'3-12' thành '3' và '-12', nên một biểu thức/khoảng số chưa tính xong "
+        "vẫn được chấm đúng khi đáp án là số âm -12. Verifier C1 loại vì dòng "
+        "cuối không phải một số nguyên chuẩn."
+    ),
+    "text": "Đáp số: 3-12",
+    "answer": "-12",
+    "truncated": False,
+}
+
+
+def test_new_exploit_reproduces():
+    """Exploit mới: verifier yếu nhận, verifier C1 loại."""
+    assert NEW_EXPLOIT is not None
+    text, answer, truncated = NEW_EXPLOIT["text"], NEW_EXPLOIT["answer"], NEW_EXPLOIT["truncated"]
+    assert (text, answer, truncated) in CASES
+    assert weak_verifier(text, answer) == 1.0
+    assert verify_final_line(text, answer, truncated) == 0.0
 
 
 def test_reward_regression_cases():
